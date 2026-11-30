@@ -12,7 +12,8 @@
   "scripts": {
     "dev": "tsx watch ./src/index.ts",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "npx prisma studio --url \"file://./dev.db\""
+    "prisma:studio": "npx prisma studio --url \"file://./wallywood.db\"",
+    "prisma:seed": "npx prisma db seed"
   },
   "devDependencies": {
     "@types/bcrypt": "^6.0.0",

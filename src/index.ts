@@ -21,8 +21,8 @@ app.get("/", (req: Request, res: Response) => {
     res.send('Velkomment til everide')
 })
 
-app.get("/users", async (req, res) => {
-  const users = await prisma.user.findMany();
+app.get("/users", async (_req, res) => {
+  const users = await prisma.users.findMany();
     res.json(users);
 });
 
@@ -32,7 +32,7 @@ app.get("/users", async (req, res) => {
 // });
 
 // Sender requests til /cars videre til bilernes router
-app.use('/cars', carRouter)
+// app.use('/cars', carRouter)
 
 // Viser en besked, hvis ingen route matcher adressen
 app.use((req: Request, res: Response) => {
