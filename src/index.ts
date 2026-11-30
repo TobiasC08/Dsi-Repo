@@ -22,8 +22,18 @@ app.get("/", (req: Request, res: Response) => {
 })
 
 app.get("/users", async (_req, res) => {
-  const users = await prisma.users.findMany();
-    res.json(users);
+  const users = await prisma.users.findMany({
+    select: {
+      id: true,
+      firstname: true,
+      lastname: true,
+      email: true,
+      role: true,
+      isActive: true,
+      createdAt: true
+    }
+  });
+  res.json(users);
 });
 
 // app.get("/cars", async (req, res) => {
