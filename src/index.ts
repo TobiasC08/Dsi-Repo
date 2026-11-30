@@ -3,7 +3,8 @@ import express, { Request, Response } from "express";
 // Henter dotenv, som indlæser variabler fra .env
 import dotenv from 'dotenv'
 // Henter routeren til biler
-import { carRouter } from "../routes/carRoutes";
+import { carRouter } from "../routes/carRoutes.js";
+import { prisma } from "./generated/prisma/prisma.js";
 
 // Indlæser variablerne fra .env
 dotenv.config()
@@ -13,10 +14,22 @@ const port = process.env.SERVERPORT ?? 3000
 // Opretter Express-appen
 const app = express()
 
+app.use(express.urlencoded({ extended: true }));
+
 // Viser en velkomstbesked på forsiden
 app.get("/", (req: Request, res: Response) => {
     res.send('Velkomment til everide')
 })
+
+app.get("/users", async (req, res) => {
+  const users = await prisma.user.findMany();
+    res.json(users);
+});
+
+// app.get("/cars", async (req, res) => {
+//   const cars = await prisma.car.findMany();
+//     res.json(cars);
+// });
 
 // Sender requests til /cars videre til bilernes router
 app.use('/cars', carRouter)
@@ -31,5 +44,4 @@ app.listen(port, () => {
     console.log(`Server kører på adresse http://localhost:${port}`);
     
 })
-
 

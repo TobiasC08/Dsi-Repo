@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client{
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Users {
+  id        Int      @id @default(autoincrement())
+  firstname String
+  lastname  String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  cartLines cartLines[]
+  userRatings userRating[]
+
+  // Tabellen skal hedde users
+  @@map("users")
+}
+model cartLines{
+  id Int @id @default(autoincrement())
+  userId Int
+  posterId Int
+  quantity Int
+  createdAt DateTime @default(now())
+
+  user   Users   @relation(fields: [userId], references: [id])
+  poster posters @relation(fields: [posterId], references: [id])
+
+  @@map("cartlines")
+}
+model posters{
+  id Int @id @default(autoincrement())
+  name String
+  slug String
+  description String
+  image String
+  width Int
+  height Int
+  price Decimal
+  stock Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  cartLines cartLines[]
+  userRatings userRating[]
+  genreRelations genrePosterRel[]
+}
+model userRating{
+  id Int @id @default(autoincrement())
+  userId Int
+  posterId Int
+  numStars Int
+  createdAt DateTime @default(now())
+
+  user   Users   @relation(fields: [userId], references: [id])
+  poster posters @relation(fields: [posterId], references: [id])
+
+  @@map("userRatings")
+}
+model genres{
+  id Int @id @default(autoincrement())
+  title String
+  slug String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+  genreRelations genrePosterRel[]
+}
+model genrePosterRel{
+  genreId Int
+  posterId Int
+
+  genre  genres  @relation(fields: [genreId], references: [id])
+  poster posters @relation(fields: [posterId], references: [id])
+
+  @@id([genreId, posterId])
+}
+
+enum Role {
+  USER
+  ADMIN
+}

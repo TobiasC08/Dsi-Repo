@@ -1,20 +1,33 @@
 {
-  "name": "Everride",
+  "name": "Wallywood",
   "version": "1.0.0",
   "author": "Webudvikler, TechCollege Aalborg",
   "description": "",
   "type": "module",
   "main": "index.js",
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "better-sqlite3@13.2.0": true
+  },
   "scripts": {
-    "dev": "tsx watch ./src/index.ts"
+    "dev": "tsx watch ./src/index.ts",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "npx prisma studio --url \"file://./dev.db\""
   },
   "devDependencies": {
+    "@types/bcrypt": "^6.0.0",
+    "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.6",
+    "prisma": "^7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^13.2.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0"
   }
