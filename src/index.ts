@@ -1,9 +1,9 @@
 // Henter Express og typer til requests og responses
-import express, { Request, Response } from "express";
+ import express, { Request, Response } from "express";
 // Henter dotenv, som indlæser variabler fra .env
 import dotenv from 'dotenv'
 // Henter routeren til biler
-import { carRouter } from "../routes/carRoutes.js";
+import { userRouter } from "../routes/userRoutes.js";
 import { prisma } from "./generated/prisma/prisma.js";
 
 // Indlæser variablerne fra .env
@@ -18,22 +18,24 @@ app.use(express.urlencoded({ extended: true }));
 
 // Viser en velkomstbesked på forsiden
 app.get("/", (req: Request, res: Response) => {
-    res.send('Velkomment til everide')
+    res.send('Velkomment til Wallywood')
 })
 
-app.get("/users", async (_req, res) => {
-  const users = await prisma.users.findMany({
-    select: {
-      id: true,
-      firstname: true,
-      lastname: true,
-      email: true,
-      role: true,
-      isActive: true,
-      createdAt: true
-    }
-  });
-  res.json(users);
+app.use("/users", userRouter);
+ 
+app.get("/posters", async (_req, res) => {
+  const posters = await prisma.posters.findMany();
+  res.json(posters);
+});
+
+app.get("/genres", async (_req, res) => {
+  const genres = await prisma.genres.findMany();
+  res.json(genres);
+});
+
+app.get("/auth", async (_req, res) => {
+  const genres = await prisma.genres.findMany();
+  res.json(genres);
 });
 
 // app.get("/cars", async (req, res) => {
