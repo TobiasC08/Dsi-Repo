@@ -18,6 +18,7 @@ model Users {
   lastname  String
   email     String   @unique
   password  String
+  refreshToken String?
   role      Role     @default(USER)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
