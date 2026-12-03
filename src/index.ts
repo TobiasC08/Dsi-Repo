@@ -2,9 +2,9 @@
  import express, { Request, Response } from "express";
 // Henter dotenv, som indlæser variabler fra .env
 import dotenv from 'dotenv'
-// Henter routeren til biler
 import { userRouter } from "../routes/userRoutes.js";
 import { prisma } from "./generated/prisma/prisma.js";
+import { authRouter } from "../routes/authRouter.js";
 
 // Indlæser variablerne fra .env
 dotenv.config()
@@ -14,7 +14,11 @@ const port = process.env.SERVERPORT ?? 3000
 // Opretter Express-appen
 const app = express()
 
+app.use(express.json());
+
 app.use(express.urlencoded({ extended: true }));
+
+app.use("/api/auth", authRouter);
 
 // Viser en velkomstbesked på forsiden
 app.get("/", (req: Request, res: Response) => {
@@ -33,10 +37,7 @@ app.get("/genres", async (_req, res) => {
   res.json(genres);
 });
 
-app.get("/auth", async (_req, res) => {
-  const genres = await prisma.genres.findMany();
-  res.json(genres);
-});
+
 
 // app.get("/cars", async (req, res) => {
 //   const cars = await prisma.car.findMany();

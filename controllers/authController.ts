@@ -1,7 +1,24 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { prisma } from "../src/generated/prisma/prisma.js";
+import type { Role } from "../src/generated/prisma/enums.js";
+
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: { id: number };
+    }
+  }
+}
+
+interface JwtPayload {
+  exp: number;
+  data: {
+    id: number;
+  };
+}
 
 class AuthController {
   generateToken = (user: { id: number }, type: "access" | "refresh") => {
@@ -61,6 +78,143 @@ class AuthController {
       return res.json({ accessToken, refreshToken });
     } catch (error) {
       console.error("Authentication error:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  };
+
+
+  authorize = (req: Request, res: Response, next: NextFunction) => {
+    const authorization = req.headers.authorization;
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return res.status(401).json({ message: "Access token required" });
+    }
+
+    const token = authorization.slice(7);
+    const secret = process.env.JWT_ACCESS_SECRET;
+
+    if (!secret) {
+      return res.status(500).json({ message: "JWT secret is missing" });
+    }
+
+    try {
+      const decoded = jwt.verify(token, secret, {
+        algorithms: ["HS256"],
+      });
+
+      if (
+        typeof decoded === "string" ||
+        typeof decoded.data !== "object" ||
+        decoded.data === null ||
+        !Number.isInteger(decoded.data.id)
+      ) {
+        return res.status(401).json({ message: "Invalid token" });
+      }
+
+      req.user = { id: decoded.data.id };
+      next();
+    } catch (error) {
+      return res.status(401).json({ message: "Invalid or expired token" });
+    }
+  }; 
+ 
+  
+  requireRole = (...roles: Role[]) => {
+    return async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const id = req.user?.id;
+
+        if (!id) {
+          return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const user = await prisma.users.findUnique({
+          where: { id },
+          select: { role: true, isActive: true },
+        });
+
+        if (!user || !user.isActive) {
+          return res.status(403).json({ message: "Access denied" });
+        }
+
+        if (!roles.includes(user.role)) {
+          return res.status(403).json({ message: "Insufficient permissions" });
+        }
+
+        next();
+      } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: "Internal server error" });
+      }
+    };
+  };
+
+  refreshAccessToken = async (req: Request, res: Response) => {
+    try {
+      const { refreshToken } = req.body ?? {};
+
+      if (typeof refreshToken !== "string" || !refreshToken) {
+        return res.status(401).json({ message: "Refresh token required" });
+      }
+
+      const secret = process.env.JWT_REFRESH_SECRET;
+
+      if (!secret) {
+        return res.status(500).json({ message: "JWT secret is missing" });
+      }
+
+      const decoded = jwt.verify(refreshToken, secret, {
+        algorithms: ["HS256"],
+      });
+
+      if (
+        typeof decoded === "string" ||
+        typeof decoded.data !== "object" ||
+        decoded.data === null ||
+        !Number.isInteger(decoded.data.id)
+      ) {
+        return res.status(401).json({ message: "Invalid refresh token" });
+      }
+
+      const user = await prisma.users.findUnique({
+        where: { id: decoded.data.id },
+      });
+
+      if (!user || !user.isActive || !user.refreshToken) {
+        return res.status(401).json({ message: "Invalid refresh token" });
+      }
+
+      const isValid = await bcrypt.compare(refreshToken, user.refreshToken);
+
+      if (!isValid) {
+        return res.status(401).json({ message: "Invalid refresh token" });
+      }
+
+      const accessToken = this.generateToken(user, "access");
+
+      return res.json({ accessToken });
+    } catch (error) {
+      return res.status(401).json({ message: "Invalid or expired refresh token" });
+    }
+  };
+
+
+  logout = async (req: Request, res: Response) => {
+    try {
+      const id = req.user?.id;
+
+      if (!id) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      await prisma.users.updateMany({
+        where: { id },
+        data: { refreshToken: null },
+      });
+
+      return res.json({ message: "Logged out successfully" });
+    } catch (error) {
+      console.error(error);
       return res.status(500).json({ message: "Internal server error" });
     }
   };
