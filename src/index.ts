@@ -5,6 +5,8 @@ import dotenv from 'dotenv'
 import { userRouter } from "../routes/userRoutes.js";
 import { prisma } from "./generated/prisma/prisma.js";
 import { authRouter } from "../routes/authRouter.js";
+import { genreRouter } from "../routes/genreRouter.js";
+import { posterRouter } from "../routes/posterRouter.js";
 
 // Indlæser variablerne fra .env
 dotenv.config()
@@ -27,25 +29,12 @@ app.get("/", (req: Request, res: Response) => {
 
 app.use("/users", userRouter);
  
-app.get("/posters", async (_req, res) => {
-  const posters = await prisma.posters.findMany();
-  res.json(posters);
-});
-
-app.get("/genres", async (_req, res) => {
-  const genres = await prisma.genres.findMany();
-  res.json(genres);
-});
+app.use("/posters", posterRouter);
 
 
+app.use("/genres", genreRouter);
 
-// app.get("/cars", async (req, res) => {
-//   const cars = await prisma.car.findMany();
-//     res.json(cars);
-// });
 
-// Sender requests til /cars videre til bilernes router
-// app.use('/cars', carRouter)
 
 // Viser en besked, hvis ingen route matcher adressen
 app.use((req: Request, res: Response) => {

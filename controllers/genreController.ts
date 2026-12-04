@@ -85,6 +85,26 @@ class GenreController {
     }
   };
 
+  deleteGenre = async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+
+    if (Number.isNaN(id)) {
+      return res.status(400).json({ error: "Ugyldigt genre-id" });
+    }
+
+    try {
+      await prisma.genres.delete({
+        where: { id },
+      });
+
+      return res.status(200).json({
+        message: `Genre nr. ${id} er slettet`,
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: "Kunne ikke slette genren" });
+    }
+  };
 
 }
 
